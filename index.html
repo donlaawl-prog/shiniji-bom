@@ -144,7 +144,7 @@ async function get(t,ord){let out=[],from=0;for(;;){let qq=sb.from(t).select('*'
 const num=x=>x==null?'':(Math.round(x*100)/100).toLocaleString('th-TH');
 const baht=x=>x==null?'—':'฿'+(Math.round(x*100)/100).toLocaleString('th-TH');
 function crumb(parts){$('#crumb').innerHTML=parts.map((p,i)=>p.go?`<a data-go='${esc(JSON.stringify(p.go))}'>${esc(p.t)}</a>`:esc(p.t)).join(' › ')}
-function go(v){view=v;try{history.replaceState(null,'',v.v==='bar'?'#bar':v.v==='menu'?'#menu='+v.id:location.pathname)}catch(e){}if(v.v!=='list'&&v.v!=='subs'&&v.v!=='items'){flt='all';q=''}render();scrollTo(0,0)}
+function go(v){view=v;try{history.replaceState(null,'',v.v==='bar'?'#bar':v.v==='svc'?'#service':v.v==='menu'?'#menu='+v.id:location.pathname)}catch(e){}if(v.v!=='list'&&v.v!=='subs'&&v.v!=='items'){flt='all';q=''}render();scrollTo(0,0)}
 function bar(c){const n=c.done+c.review+c.fix||1;return `<div class="bar">${['done','review','fix'].map(k=>`<i style="width:${c[k]/n*100}%;background:${COL[k]}"></i>`).join('')}</div>`}
 function cnt(ms){return{done:ms.filter(m=>m.status==='done').length,review:ms.filter(m=>m.status==='review').length,fix:ms.filter(m=>m.status==='fix').length,n:ms.length}}
 const legend=`<div class="legend"><span><i class="dot" style="background:var(--ok)"></i>ครบ</span><span><i class="dot" style="background:var(--amb)"></i>รอเชฟยืนยัน</span><span><i class="dot" style="background:var(--red)"></i>ต้องแก้</span></div>`;
@@ -154,7 +154,7 @@ app.innerHTML=`<div class="hero"><div><h1>BOM ครัว Shiniji</h1><p>ฐา
 <div class="acts">
 <button class="act" data-go='{"v":"cats"}'><div class="ic">◫</div><b>BOM รายเมนู</b><span>เลือกหมวดตามเล่มเมนู แล้วดูวัตถุดิบ ปริมาณ</span></button>
 <button class="act" data-go='{"v":"subs"}'><div class="ic">◍</div><b>สูตรย่อย / ซอส</b><span>มีสูตรแล้ว ${sc.done} · ยังไม่มี ${sc.fix}</span></button>
-<button class="act" data-go='{"v":"bar"}' style="border-color:var(--gold)"><div class="ic">🍹</div><b>ตรวจ BOM บาร์</b><span>เครื่องดื่มทุกเมนู ต้นทุน FC และ ★ ที่รอข้อมูล</span></button><button class="act" data-go='{"v":"grp"}'><div class="ic">⚙️</div><b>ตัวเผื่อ & เป้า FC</b><span>ตั้ง % เผื่อและเป้า FC แยกอาหาร เครื่องดื่ม เบียร์ สาเก</span></button><button class="act" data-go='{"v":"dash"}'><div class="ic">▤</div><b>ภาพรวมสถานะ</b><span>ครบ / รอเชฟ / ต้องแก้ รายหมวด</span></button>
+<button class="act" data-go='{"v":"bar"}' style="border-color:var(--gold)"><div class="ic">🍹</div><b>ตรวจ BOM บาร์</b><span>เครื่องดื่มทุกเมนู ต้นทุน FC และ ★ ที่รอข้อมูล</span></button><button class="act" data-go='{"v":"svc"}'><div class="ic">🍶</div><b>ตรวจ BOM บริการ</b><span>สาเก เบียร์ น้ำอัดลม น้ำเปล่า</span></button><button class="act" data-go='{"v":"grp"}'><div class="ic">⚙️</div><b>ตัวเผื่อ & เป้า FC</b><span>ตั้ง % เผื่อและเป้า FC แยกอาหาร เครื่องดื่ม เบียร์ สาเก</span></button><button class="act" data-go='{"v":"dash"}'><div class="ic">▤</div><b>ภาพรวมสถานะ</b><span>ครบ / รอเชฟ / ต้องแก้ รายหมวด</span></button>
 <button class="act" id="exp"><div class="ic">⇩</div><b>Export ให้ที่ปรึกษา</b><span>Excel คอลัมน์ตรง recipe (F) / bom.base (F) / ms.itemnew + รายการที่ต้องเช็ค</span></button>
 ${ME?.can_edit?`<button class="act" data-go='{"v":"imp"}' style="border-color:var(--gold)"><div class="ic">＋</div><b>นำเข้าสูตร</b><span>วางตารางจากแชท / Excel · จับคู่วัตถุดิบ คิดต้นทุนให้ก่อนบันทึก</span></button>`:''}<button class="act" data-go='{"v":"items"}'><div class="ic">▦</div><b>คลังวัตถุดิบ</b><span>${IT.length} รหัส · ราคาไฟล์ที่ปรึกษา vs ใบรับล่าสุด</span></button></div>`}
 function cats(){crumb([{t:'หน้าแรก',go:{v:'home'}},{t:'BOM รายเมนู'}]);
@@ -215,13 +215,13 @@ ${GRPS.map(g=>`<tr><td><b>${esc(g.name)}</b>${g.note?`<div class="hint">${esc(g.
 </tbody></table>${ed?'<div style="margin-top:12px;text-align:right"><button class="btn" id="gsave">บันทึก & คิดต้นทุนใหม่ทุกเมนู</button></div>':''}</div>`;
 const b=$('#gsave');if(b)b.onclick=async()=>{const p=GRPS.map(g=>({id:g.id,buffer_pct:+app.querySelector(`[data-gb="${g.id}"]`).value,fc_target:+app.querySelector(`[data-gt="${g.id}"]`).value}));if(p.some(x=>isNaN(x.buffer_pct)||isNaN(x.fc_target)))return alert('กรอกตัวเลขให้ครบ');b.disabled=true;b.textContent='กำลังบันทึก…';try{await rpc('bom_groups_save',{p});view={v:'grp'};await load()}catch(e){alert(e.message);b.disabled=false;b.textContent='บันทึก & คิดต้นทุนใหม่ทุกเมนู'}}}
 let BQ='',BC='all',BF='all';
-function barv(){crumb([{t:'หน้าแรก',go:{v:'home'}},{t:'ตรวจ BOM บาร์'}]);
-const all=M.filter(m=>m.station==='บาร์');const star=m=>(m.issues||'').includes('★');const off=m=>(m.note||'').includes('ไม่ขายแล้ว')||m.status==='off';const hi=m=>!off(m)&&m.complete&&m.price&&fcP(m)>m.target;
+function barv(){const SV=view.v==='svc';crumb([{t:'หน้าแรก',go:{v:'home'}},{t:SV?'ตรวจ BOM บริการ':'ตรวจ BOM บาร์'}]);
+const SVG=[5,6,7];const all=M.filter(m=>m.station==='บาร์'&&(SV?SVG.includes(m.grp):!SVG.includes(m.grp)));if(BC!=='all'&&!all.some(m=>m.cat===BC))BC='all';const star=m=>(m.issues||'').includes('★');const off=m=>(m.note||'').includes('ไม่ขายแล้ว')||m.status==='off';const hi=m=>!off(m)&&m.complete&&m.price&&fcP(m)>m.target;
 const cats=[...new Set(all.map(m=>m.cat))];const short=c=>c.replace(/^เครื่องดื่ม\s*·\s*/,'');
 const nq=t=>(t||'').toLowerCase();
 const ms=all.filter(m=>(BC==='all'||m.cat===BC)&&(BF==='all'||(BF==='hi'&&hi(m))||(BF==='star'&&star(m))||(BF==='noimg'&&!m.img))&&(!BQ||nq(m.name).includes(nq(BQ))||nq(m.th).includes(nq(BQ))||(m.pos||'').includes(BQ)));
 const ch=(k,t,cur,attr)=>`<button class="chip ${cur===k?'on':''}" ${attr}="${esc(k)}">${esc(t)}</button>`;
-app.innerHTML=`<div class="sec" style="margin-bottom:8px"><h2>ตรวจ BOM บาร์</h2></div>
+app.innerHTML=`<div class="sec" style="margin-bottom:8px"><h2>${SV?'ตรวจ BOM บริการ (สาเก · เบียร์ · น้ำ)':'ตรวจ BOM บาร์'}</h2></div>
 <div class="bartop"><input id="bq" type="search" placeholder="ค้นชื่อเมนู / รหัส POS" value="${esc(BQ)}">
 <div class="filters">${ch('all','ทั้งหมด '+all.length,BF,'data-bf')}${ch('hi','FC เกินเป้า · '+all.filter(hi).length,BF,'data-bf')}${ch('star','★ รอข้อมูล · '+all.filter(star).length,BF,'data-bf')}${ch('noimg','ไม่มีรูป · '+all.filter(m=>!m.img).length,BF,'data-bf')}</div>
 <div class="filters hs">${ch('all','ทุกหมวด',BC,'data-bc')}${cats.map(c=>ch(c,short(c),BC,'data-bc')).join('')}</div></div>
@@ -231,7 +231,7 @@ ${cats.filter(c=>ms.some(m=>m.cat===c)).map(c=>`<h3 class="bgh">${esc(short(c))}
 const qi=$('#bq');qi.oninput=()=>{BQ=qi.value;const pos=qi.selectionStart;barv();const n=$('#bq');n.focus();n.setSelectionRange(pos,pos)};
 app.querySelectorAll('[data-bf]').forEach(b=>b.onclick=()=>{BF=b.dataset.bf;barv()});
 app.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{BC=b.dataset.bc;barv()})}
-function render(){({home,cats,list:()=>list(view.cat),menu:()=>menu(view.id),subs,sub:()=>sub(view.id),dash,items,imp,bar:barv,grp:grpv,login:loginV})[view.v]()}
+function render(){({home,cats,list:()=>list(view.cat),menu:()=>menu(view.id),subs,sub:()=>sub(view.id),dash,items,imp,bar:barv,svc:barv,grp:grpv,login:loginV})[view.v]()}
 document.addEventListener('click',e=>{if(e.target.closest('#exp')){doExport();return}const g=e.target.closest('[data-go]');if(g){go(JSON.parse(g.dataset.go));return}const f=e.target.closest('[data-f]');if(f){flt=f.dataset.f;render()}});
 $('#home').onclick=()=>go({v:'home'});
 function login(msg){crumb([{t:'เข้าสู่ระบบ'}]);app.innerHTML=`<div class="box" style="max-width:460px;margin:40px auto"><h2>เข้าสู่ระบบ</h2><p class="hint">ใส่อีเมลที่ได้รับสิทธิ์ ระบบจะส่งลิงก์เข้าใช้งานไปที่อีเมล</p><div class="fld"><label>อีเมล</label><input id="em" type="email" autocomplete="email"></div><button class="btn" id="send">ส่งลิงก์เข้าใช้งาน</button>${msg?`<p class="hint" style="color:var(--red)">${esc(msg)}</p>`:''}</div>`;
@@ -382,7 +382,7 @@ const byid=Object.fromEntries(all.map(m=>[m.id,m]));
 ls.forEach(x=>{if(x.sub_menu_id&&x.item_code)FGC[x.sub_menu_id]=x.item_code});ls.forEach(x=>{const r={note:x.note,code:x.item_code,eq:x.export_qty==null?null:+x.export_qty,flag:x.flag,seq:x.line_no,ingredient:x.ingredient||(x.sub_menu_id&&byid[x.sub_menu_id]?.name)||x.item_code,qty:x.qty==null?null:+x.qty,qty_text:x.qty_text,unit:x.unit,sub:x.sub_menu_id};(byid[x.menu_id]?.is_sub?SL:L)[x.menu_id]??=[];(byid[x.menu_id]?.is_sub?SL:L)[x.menu_id].push(r)});
 const free=l=>l.flag&&(l.flag==='ไม่คิดต้นทุน'||l.flag==='แยกเป็นบรรทัดย่อยแล้ว'||l.flag.startsWith('ผลพลอยได้'));
 M.forEach(m=>{const ls=L[m.id]||[];let c=0,ok=ls.length>0;ls.forEach(l=>{const v=lcost(l);if(v!=null)c+=v;else if(!free(l))ok=false});m.cost=Math.round(c*(1+m.buf/100)*100)/100;m.complete=ok});
-CATS=cs.filter(c=>c.kind!=='sub').map(c=>c.name).filter(n=>M.some(m=>m.cat===n));{const h=location.hash;if(h==='#bar'&&view.v==='home')view={v:'bar'};else if(h.startsWith('#menu=')&&view.v==='home')view={v:'menu',id:+h.slice(6)}}render();loading=false}catch(e){loading=false;app.innerHTML='<p>โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'}}
+CATS=cs.filter(c=>c.kind!=='sub').map(c=>c.name).filter(n=>M.some(m=>m.cat===n));{const h=location.hash;if(h==='#bar'&&view.v==='home')view={v:'bar'};else if(h==='#service'&&view.v==='home')view={v:'svc'};else if(h.startsWith('#menu=')&&view.v==='home')view={v:'menu',id:+h.slice(6)}}render();loading=false}catch(e){loading=false;app.innerHTML='<p>โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'}}
 
 whoami().then(load);
 }
