@@ -151,6 +151,7 @@ const legend=`<div class="legend"><span><i class="dot" style="background:var(--o
 function home(){crumb([{t:'หน้าแรก'}]);const c=cnt(M),sc=cnt(S);
 app.innerHTML=`<div class="hero"><div><h1>BOM ครัว Shiniji</h1><p>ฐาน: ไฟล์ MMaster_Shiniji ของที่ปรึกษา (ms.itemnew · recipe (F) · bom.base (F)) อัปเดตราคาใบรับล่าสุด แก้หน่วย/yield และสูตรตามชีตสูตรร้าน · เป็นร่างจนกว่าเชฟจะเซ็นรับรองครบ · ยังไม่รวมบาร์/คาเฟ่</p></div>
 <div class="prog"><small style="color:var(--mute)">เมนูครัวทั้งหมด</small><div class="big">${c.n} <span style="font-size:18px;color:var(--mute)">เมนู</span></div>${bar(c)}<div class="legend"><span><i class="dot" style="background:var(--ok)"></i>ครบ ${c.done}</span><span><i class="dot" style="background:var(--amb)"></i>รอเชฟยืนยัน ${c.review}</span><span><i class="dot" style="background:var(--red)"></i>ต้องแก้ ${c.fix}</span></div></div></div>
+${PQ?.rows?.length?`<div class="box" style="border:2px solid var(--red);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b style="color:var(--red)">⚠️ ราคาใบรับใหม่ รอยืนยัน ${PQ.rows.length} รายการ</b><div class="hint" style="margin:4px 0 0">ราคาเปลี่ยนเกิน 30% หรือหน่วยใบรับไม่ตรง — ระบบยังใช้ราคาเดิมจนกว่าจะกดยืนยัน · ตัวอื่นอัปเดตต้นทุนเองอัตโนมัติ${PQ.state?.refreshed_at?` (ล่าสุด ${new Date(PQ.state.refreshed_at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})`:''}</div></div><button class="chip" style="border-color:var(--red)" data-go='{"v":"prices"}'>ดูและยืนยัน ›</button></div>`:''}
 <div class="acts">
 <button class="act" data-go='{"v":"cats"}'><div class="ic">◫</div><b>BOM รายเมนู</b><span>เลือกหมวดตามเล่มเมนู แล้วดูวัตถุดิบ ปริมาณ</span></button>
 <button class="act" data-go='{"v":"subs"}'><div class="ic">◍</div><b>สูตรย่อย / ซอส</b><span>มีสูตรแล้ว ${sc.done} · ยังไม่มี ${sc.fix}</span></button>
@@ -231,7 +232,17 @@ ${cats.filter(c=>ms.some(m=>m.cat===c)).map(c=>`<h3 class="bgh">${esc(short(c))}
 const qi=$('#bq');qi.oninput=()=>{BQ=qi.value;const pos=qi.selectionStart;barv();const n=$('#bq');n.focus();n.setSelectionRange(pos,pos)};
 app.querySelectorAll('[data-bf]').forEach(b=>b.onclick=()=>{BF=b.dataset.bf;barv()});
 app.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{BC=b.dataset.bc;barv()})}
-function render(){({home,cats,list:()=>list(view.cat),menu:()=>menu(view.id),subs,sub:()=>sub(view.id),dash,items,imp,bar:barv,svc:barv,grp:grpv,login:loginV})[view.v]()}
+function prices(){crumb([{t:'หน้าแรก',go:{v:'home'}},{t:'ราคาใบรับรอยืนยัน'}]);const R=PQ?.rows||[];const ed=!!ME?.can_edit;
+ if(!ME){app.innerHTML=`<div class="box"><p>ต้องเข้าสู่ระบบก่อน</p><button class="btn" data-go='{"v":"login"}'>เข้าสู่ระบบ</button></div>`;return}
+ const fd=d=>d?new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'';
+ app.innerHTML=`<div class="box"><h2 style="margin-top:0">ราคาใบรับใหม่ รอยืนยัน (${R.length})</h2><p class="hint">ทุกครั้งที่ลงใบรับ/ใบส่งของ ระบบอัปเดตต้นทุนบอมเองภายใน 1 นาที · ยกเว้นราคาที่ขยับเกิน 30% หรือหน่วยใบรับไม่ตรงกับหน่วยซื้อ จะมาค้างที่นี่ให้คนดูก่อน (กันใบรับลงหน่วยผิดแล้วต้นทุนเพี้ยน)${ed?'':' · คุณดูได้อย่างเดียว ต้องมีสิทธิ์แก้ BOM ถึงกดยืนยันได้'}</p></div>
+ ${R.map(x=>`<div class="box" id="pq${x.id}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(x.name||x.code)}</b> <span class="hint">${esc(x.code)}</span>${x.sku&&x.sku!==x.code?`<div class="hint">ใบรับใช้รหัส ${esc(x.sku)} ${esc(x.sku_name||'')}</div>`:''}</div>${x.pct!=null?`<b style="color:${x.pct>0?'var(--red)':'var(--ok)'}">${x.pct>0?'+':''}${x.pct}%</b>`:''}</div>
+  <div style="margin:8px 0">เดิม <b>${x.old_price!=null?baht(x.old_price)+'/'+esc(x.old_unit||''):'—'}</b> <span class="hint">${x.old_date?fd(x.old_date):esc(x.old_src||'')}</span> → ใหม่ <b>${baht(x.price)}/${esc(x.unit||'')}</b> <span class="hint">${esc(x.gr_ref||'')} · ${fd(x.gr_date)} · ${esc((x.vendor||'').replace(/บริษัท|จำกัด|\(มหาชน\)/g,'').trim())}</span></div>
+  <div class="hint">เหตุผลที่ค้าง: ${esc(x.why)}${x.old_cpu!=null&&x.new_cpu!=null?` · ต่อหน่วยสูตร ${num(x.old_cpu)} → ${num(x.new_cpu)} บาท/${esc(x.ru||'')}`:''} · ใช้ใน ${x.menus} เมนู${x.top?` (${esc(x.top)}${x.menus>3?' …':''})`:''}</div>
+  ${ed?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${x.new_cpu!=null?`<button class="btn" data-pq="${x.id}" data-ok="1">✓ ใช้ราคาใหม่</button>`:''}<button class="chip" data-pq="${x.id}" data-ok="0">✗ ใบรับผิด · คงราคาเดิม</button></div>`:''}</div>`).join('')||'<div class="box"><p>ไม่มีรายการค้าง 👍 ต้นทุนตรงกับใบรับล่าสุดแล้ว</p></div>'}`;
+ app.querySelectorAll('[data-pq]').forEach(b=>b.addEventListener('click',()=>pqDo(+b.dataset.pq,b.dataset.ok==='1',b)))}
+async function pqDo(id,ok,b){if(b)b.disabled=true;try{const r=await rpc('bom_price_decide',{p_id:id,p_ok:ok});const el=document.getElementById('pq'+id);if(el)el.remove();PQ.rows=PQ.rows.filter(x=>x.id!==id);if(ok){await load()}else{prices()}}catch(e){alert(e.message);if(b)b.disabled=false}}
+function render(){({home,prices,cats,list:()=>list(view.cat),menu:()=>menu(view.id),subs,sub:()=>sub(view.id),dash,items,imp,bar:barv,svc:barv,grp:grpv,login:loginV})[view.v]()}
 document.addEventListener('click',e=>{if(e.target.closest('#exp')){doExport();return}const g=e.target.closest('[data-go]');if(g){go(JSON.parse(g.dataset.go));return}const f=e.target.closest('[data-f]');if(f){flt=f.dataset.f;render()}});
 $('#home').onclick=()=>go({v:'home'});
 function login(msg){crumb([{t:'เข้าสู่ระบบ'}]);app.innerHTML=`<div class="box" style="max-width:460px;margin:40px auto"><h2>เข้าสู่ระบบ</h2><p class="hint">ใส่อีเมลที่ได้รับสิทธิ์ ระบบจะส่งลิงก์เข้าใช้งานไปที่อีเมล</p><div class="fld"><label>อีเมล</label><input id="em" type="email" autocomplete="email"></div><button class="btn" id="send">ส่งลิงก์เข้าใช้งาน</button>${msg?`<p class="hint" style="color:var(--red)">${esc(msg)}</p>`:''}</div>`;
@@ -240,7 +251,7 @@ let CATROWS=[];
 /* ===== นำเข้าสูตร (แก้ได้เฉพาะคนที่มีสิทธิ์) ===== */
 const SBU='https://ewfjxxhpgquyfssillru.supabase.co';
 const TOK=()=>localStorage.getItem('st_tok')||'';
-let GRPS=[],ME=null,IMP=null,STCATS=null,ALIAS={},FGC={};
+let PQ=null,GRPS=[],ME=null,IMP=null,STCATS=null,ALIAS={},FGC={};
 async function rpc(fn,body){const {data,error}=await sb.rpc(fn,{p_pin:TOK(),...body});if(error)throw new Error(error.message);return data}
 async function whoami(){ME=null;if(TOK()){try{ME=await rpc('bom_me',{})}catch(e){ME=null}}
  const t=document.querySelector('.top .tag');if(t)t.innerHTML=ME?`${esc(ME.name)} · ${ME.can_edit?'แก้ได้':'ดูอย่างเดียว'} · <a href="#" id="lgout">ออก</a>`:`ร่าง · ดูอย่างเดียว · <a href="#" id="lgin">เข้าสู่ระบบ</a>`}
@@ -382,7 +393,7 @@ const byid=Object.fromEntries(all.map(m=>[m.id,m]));
 ls.forEach(x=>{if(x.sub_menu_id&&x.item_code)FGC[x.sub_menu_id]=x.item_code});ls.forEach(x=>{const r={note:x.note,code:x.item_code,eq:x.export_qty==null?null:+x.export_qty,tr:x.trim_factor==null?1:+x.trim_factor,flag:x.flag,seq:x.line_no,ingredient:x.ingredient||(x.sub_menu_id&&byid[x.sub_menu_id]?.name)||x.item_code,qty:x.qty==null?null:+x.qty,qty_text:x.qty_text,unit:x.unit,sub:x.sub_menu_id};(byid[x.menu_id]?.is_sub?SL:L)[x.menu_id]??=[];(byid[x.menu_id]?.is_sub?SL:L)[x.menu_id].push(r)});
 const free=l=>l.flag&&(l.flag==='ไม่คิดต้นทุน'||l.flag==='แยกเป็นบรรทัดย่อยแล้ว'||l.flag.startsWith('ผลพลอยได้'));
 M.forEach(m=>{const ls=L[m.id]||[];let c=0,ok=ls.length>0;ls.forEach(l=>{const v=lcost(l);if(v!=null)c+=v;else if(!free(l))ok=false});m.cost=Math.round(c*(1+m.buf/100)*100)/100;m.complete=ok});
-CATS=cs.filter(c=>c.kind!=='sub').map(c=>c.name).filter(n=>M.some(m=>m.cat===n));{const h=location.hash;if(h==='#bar'&&view.v==='home')view={v:'bar'};else if(h==='#service'&&view.v==='home')view={v:'svc'};else if(h.startsWith('#menu=')&&view.v==='home')view={v:'menu',id:+h.slice(6)}}render();loading=false}catch(e){loading=false;app.innerHTML='<p>โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'}}
+CATS=cs.filter(c=>c.kind!=='sub').map(c=>c.name).filter(n=>M.some(m=>m.cat===n));PQ=null;if(ME){try{PQ=await rpc('bom_price_list',{})}catch(e){PQ=null}}{const h=location.hash;if(h==='#prices'&&view.v==='home')view={v:'prices'};if(h==='#bar'&&view.v==='home')view={v:'bar'};else if(h==='#service'&&view.v==='home')view={v:'svc'};else if(h.startsWith('#menu=')&&view.v==='home')view={v:'menu',id:+h.slice(6)}}render();loading=false}catch(e){loading=false;app.innerHTML='<p>โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'}}
 
 whoami().then(load);
 }
